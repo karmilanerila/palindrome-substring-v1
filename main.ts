@@ -5,11 +5,15 @@
 // Input is printable ASCII, LF-terminated lines, exact character comparison.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
+// Radii buffers are allocated once at the maximum line length (5,000) and
+// reused for every line, so a 20,000-line test does no per-line allocation.
+const d1 = new Int32Array(5000);
+const d2 = new Int32Array(5000);
+
 function longestPalindrome(buf: Buffer, start: number, n: number): number {
   if (n === 0) return 0;
   let best = 1;
   // Odd radii: d1[i] = number of odd palindromes centred at i (radius count).
-  const d1 = new Int32Array(n);
   let l = 0, r = -1;
   for (let i = 0; i < n; i++) {
     let k = i > r ? 1 : Math.min(d1[l + r - i], r - i + 1);
@@ -20,7 +24,6 @@ function longestPalindrome(buf: Buffer, start: number, n: number): number {
     if (len > best) best = len;
   }
   // Even radii: d2[i] = max radius of even palindrome centred between i-1, i.
-  const d2 = new Int32Array(n);
   l = 0; r = -1;
   for (let i = 0; i < n; i++) {
     let k = i > r ? 0 : Math.min(d2[l + r - i + 1], r - i + 1);
